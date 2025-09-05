@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Список курсов</title>
+</head>
+<body>
+<h1>Список курсов</h1>
+
+<form action="/courses/add" method="post">
+  <input type="text" name="title" placeholder="Название" required>
+  <input type="text" name="teacher" placeholder="Преподаватель" required>
+  <input type="text" name="description" placeholder="Описание" required>
+  <button type="submit">Добавить курс</button>
+</form>
+
+<h2>Поиск</h2>
+<form action="/courses/search" method="get">
+  <input type="text" name="title" placeholder="Название">
+  <button type="submit">Найти</button>
+</form>
+
+<h2>Фильтрация (3 критерия)</h2>
+<form action="/courses/filter" method="get">
+  <input type="text" name="title" placeholder="Название">
+  <input type="text" name="teacher" placeholder="Преподаватель">
+  <input type="text" name="description" placeholder="Описание">
+  <button type="submit">Фильтровать</button>
+</form>
+
+<h2>Все курсы:</h2>
+<form action="/courses/deleteMany" method="post">
+  <ul>
+    <th:block th:each="course : ${courses}">
+      <li>
+        <label>
+          <input type="checkbox" name="ids" th:value="${course.id}"/>
+          <span>
+            <strong th:text="${course.title}"></strong> —
+            <span th:text="${course.teacher}"></span>
+            (<span th:text="${course.description}"></span>)
+          </span>
+        </label>
+        <span th:if="${course.deleted}" style="color: gray;">(логически удален)</span>
+        <form action="/courses/update" method="post" style="display:inline;">
+          <input type="hidden" name="id" th:value="${course.id}"/>
+          <input type="text" name="title" placeholder="Название" required/>
+          <input type="text" name="teacher" placeholder="Преподаватель" required/>
+          <input type="text" name="description" placeholder="Описание" required/>
+          <button type="submit">Обновить</button>
+        </form>
+        <form action="/courses/delete" method="post" style="display:inline;">
+          <input type="hidden" name="id" th:value="${course.id}"/>
+          <label>
+            <input type="checkbox" name="logical" value="true"/> Логическое удаление
+          </label>
+          <button type="submit">Удалить</button>
+        </form>
+      </li>
+    </th:block>
+  </ul>
+  <div>
+    <label>
+      <input type="checkbox" name="logical" value="true"/> Логическое удаление (для выбранных)
+    </label>
+    <button type="submit">Удалить выбранные</button>
+  </div>
+</form>
+</body>
+</html> 

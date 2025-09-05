@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Журнал — Студенты и Группы</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    h1 { margin-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .card h2 { margin-top: 0; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #edf2f7; text-align: left; }
+    thead th { background: #f7fafc; border-bottom: 1px solid #e2e8f0; }
+    .actions { display: flex; gap: 6px; }
+    .muted { color: #718096; font-size: 12px; }
+    form.inline { display: inline; }
+    input[type=text] { padding: 6px 8px; }
+    button { padding: 6px 10px; cursor: pointer; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .right { text-align: right; }
+  </style>
+</head>
+<body>
+  <h1>Журнал</h1>
+  <div class="muted">Студенты и группы на одной странице</div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="section-header">
+        <h2>Студенты</h2>
+        <span class="muted">Работаем здесь</span>
+      </div>
+
+      <div class="toolbar">
+        <form action="/dashboard/students/search" method="get" class="inline">
+          <input type="text" name="name" placeholder="Поиск по имени">
+          <button type="submit">Найти</button>
+        </form>
+        <form action="/dashboard/students/filter" method="get" class="inline">
+          <input type="text" name="name" placeholder="Имя">
+          <input type="text" name="lastName" placeholder="Фамилия">
+          <input type="text" name="firstName" placeholder="Отчество">
+          <button type="submit">Фильтр</button>
+        </form>
+      </div>
+
+      <form action="/students/add" method="post" class="toolbar">
+        <input type="hidden" name="returnTo" value="dashboard">
+        <input type="text" name="name" placeholder="Имя" required>
+        <input type="text" name="lastName" placeholder="Фамилия" required>
+        <input type="text" name="firstName" placeholder="Отчество" required>
+        <input type="text" name="middleName" placeholder="Доп. имя" required>
+        <button type="submit">Добавить</button>
+      </form>
+
+      <form action="/students/deleteMany" method="post">
+        <input type="hidden" name="returnTo" value="dashboard">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28px;"><input type="checkbox" onclick="document.querySelectorAll('.sel-st').forEach(cb=>cb.checked=this.checked)"></th>
+              <th>ФИО</th>
+              <th>Доп. имя</th>
+              <th class="right">Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="s : ${students}">
+              <td><input type="checkbox" class="sel-st" name="ids" th:value="${s.id}"></td>
+              <td>
+                <span th:text="${s.lastName} + ' ' + ${s.firstName} + ' ' + ${s.name}"></span>
+                <span th:if="${s.deleted}" class="muted">(логически удален)</span>
+              </td>
+              <td th:text="${s.middleName}"></td>
+              <td class="right">
+                <form action="/students/update" method="post" class="inline">
+                  <input type="hidden" name="returnTo" value="dashboard">
+                  <input type="hidden" name="id" th:value="${s.id}">
+                  <input type="text" name="name" placeholder="Имя" required>
+                  <input type="text" name="lastName" placeholder="Фамилия" required>
+                  <input type="text" name="firstName" placeholder="Отчество" required>
+                  <input type="text" name="middleName" placeholder="Доп. имя" required>
+                  <button type="submit">Обновить</button>
+                </form>
+                <form action="/students/delete" method="post" class="inline">
+                  <input type="hidden" name="returnTo" value="dashboard">
+                  <input type="hidden" name="id" th:value="${s.id}">
+                  <label class="muted"><input type="checkbox" name="logical" value="true"> логич.</label>
+                  <button type="submit">Удалить</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="toolbar">
+          <label class="muted"><input type="checkbox" name="logical" value="true"> Логическое удаление выбранных</label>
+          <button type="submit">Удалить выбранных</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <h2>Группы</h2>
+        <span class="muted">Работаем здесь</span>
+      </div>
+
+      <div class="toolbar">
+        <form action="/dashboard/courses/search" method="get" class="inline">
+          <input type="text" name="title" placeholder="Поиск по названию">
+          <button type="submit">Найти</button>
+        </form>
+        <form action="/dashboard/courses/filter" method="get" class="inline">
+          <input type="text" name="title" placeholder="Название">
+          <input type="text" name="teacher" placeholder="Преподаватель">
+          <input type="text" name="description" placeholder="Описание">
+          <button type="submit">Фильтр</button>
+        </form>
+      </div>
+
+      <form action="/courses/add" method="post" class="toolbar">
+        <input type="hidden" name="returnTo" value="dashboard">
+        <input type="text" name="title" placeholder="Название" required>
+        <input type="text" name="teacher" placeholder="Преподаватель" required>
+        <input type="text" name="description" placeholder="Описание" required>
+        <button type="submit">Добавить</button>
+      </form>
+
+      <form action="/courses/deleteMany" method="post">
+        <input type="hidden" name="returnTo" value="dashboard">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28px;"><input type="checkbox" onclick="document.querySelectorAll('.sel-cr').forEach(cb=>cb.checked=this.checked)"></th>
+              <th>Название</th>
+              <th>Преподаватель</th>
+              <th>Описание</th>
+              <th class="right">Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="c : ${courses}">
+              <td><input type="checkbox" class="sel-cr" name="ids" th:value="${c.id}"></td>
+              <td>
+                <span th:text="${c.title}"></span>
+                <span th:if="${c.deleted}" class="muted">(логически удален)</span>
+              </td>
+              <td th:text="${c.teacher}"></td>
+              <td th:text="${c.description}"></td>
+              <td class="right">
+                <form action="/courses/update" method="post" class="inline">
+                  <input type="hidden" name="returnTo" value="dashboard">
+                  <input type="hidden" name="id" th:value="${c.id}">
+                  <input type="text" name="title" placeholder="Название" required>
+                  <input type="text" name="teacher" placeholder="Преподаватель" required>
+                  <input type="text" name="description" placeholder="Описание" required>
+                  <button type="submit">Обновить</button>
+                </form>
+                <form action="/courses/delete" method="post" class="inline">
+                  <input type="hidden" name="returnTo" value="dashboard">
+                  <input type="hidden" name="id" th:value="${c.id}">
+                  <label class="muted"><input type="checkbox" name="logical" value="true"> логич.</label>
+                  <button type="submit">Удалить</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="toolbar">
+          <label class="muted"><input type="checkbox" name="logical" value="true"> Логическое удаление выбранных</label>
+          <button type="submit">Удалить выбранные</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html> 
