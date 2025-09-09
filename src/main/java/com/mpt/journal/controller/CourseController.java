@@ -9,10 +9,14 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.annotation.Validated;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
 @Controller
+@Validated
 public class CourseController {
 
     @Autowired
@@ -35,31 +39,31 @@ public class CourseController {
     }
 
     @GetMapping("/courses/search")
-    public String searchCourses(@RequestParam String title, Model model) {
+    public String searchCourses(@RequestParam @NotBlank @Size(min = 1, max = 100) String title, Model model) {
         model.addAttribute("courses", courseService.searchByTitle(title));
         return "courseList";
     }
 
     @GetMapping("/courses/filter")
-    public String filterCourses(@RequestParam(required = false) String title,
-                                @RequestParam(required = false) String teacher,
-                                @RequestParam(required = false) String description,
+    public String filterCourses(@RequestParam(required = false) @Size(max = 100) String title,
+                                @RequestParam(required = false) @Size(max = 100) String teacher,
+                                @RequestParam(required = false) @Size(max = 200) String description,
                                 Model model) {
         model.addAttribute("courses", courseService.filter(title, teacher, description));
         return "courseList";
     }
 
     @GetMapping("/dashboard/courses/search")
-    public String searchCoursesInDashboard(@RequestParam String title, Model model) {
+    public String searchCoursesInDashboard(@RequestParam @NotBlank @Size(min = 1, max = 100) String title, Model model) {
         model.addAttribute("students", studentService.findAllStudent());
         model.addAttribute("courses", courseService.searchByTitle(title));
         return "dashboard";
     }
 
     @GetMapping("/dashboard/courses/filter")
-    public String filterCoursesInDashboard(@RequestParam(required = false) String title,
-                                          @RequestParam(required = false) String teacher,
-                                          @RequestParam(required = false) String description,
+    public String filterCoursesInDashboard(@RequestParam(required = false) @Size(max = 100) String title,
+                                          @RequestParam(required = false) @Size(max = 100) String teacher,
+                                          @RequestParam(required = false) @Size(max = 200) String description,
                                           Model model) {
         model.addAttribute("students", studentService.findAllStudent());
         model.addAttribute("courses", courseService.filter(title, teacher, description));
@@ -67,9 +71,9 @@ public class CourseController {
     }
 
     @PostMapping("/courses/add")
-    public String addCourse(@RequestParam String title,
-                            @RequestParam String teacher,
-                            @RequestParam String description,
+    public String addCourse(@RequestParam @NotBlank @Size(max = 100) String title,
+                            @RequestParam @NotBlank @Size(max = 100) String teacher,
+                            @RequestParam @NotBlank @Size(max = 200) String description,
                             @RequestParam(required = false) String returnTo) {
         CourseModel course = new CourseModel(0, title, teacher, description);
         courseService.addCourse(course);
@@ -78,9 +82,9 @@ public class CourseController {
 
     @PostMapping("/courses/update")
     public String updateCourse(@RequestParam int id,
-                               @RequestParam String title,
-                               @RequestParam String teacher,
-                               @RequestParam String description,
+                               @RequestParam @NotBlank @Size(max = 100) String title,
+                               @RequestParam @NotBlank @Size(max = 100) String teacher,
+                               @RequestParam @NotBlank @Size(max = 200) String description,
                                @RequestParam(required = false) String returnTo) {
         CourseModel course = new CourseModel(id, title, teacher, description);
         courseService.updateCourse(course);

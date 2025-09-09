@@ -9,12 +9,16 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.annotation.Validated;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
 
 //Основная бизнес-логика нашего проекта
 @Controller
+@Validated
 public class StudentController {
 
     @Autowired
@@ -37,31 +41,31 @@ public class StudentController {
     }
 
     @GetMapping("/students/search")
-    public String searchStudents(@RequestParam String name, Model model) {
+    public String searchStudents(@RequestParam @NotBlank @Size(min = 1, max = 100) String name, Model model) {
         model.addAttribute("students", studentService.searchByName(name));
         return "studentList";
     }
 
     @GetMapping("/students/filter")
-    public String filterStudents(@RequestParam(required = false) String name,
-                                 @RequestParam(required = false) String lastName,
-                                 @RequestParam(required = false) String firstName,
+    public String filterStudents(@RequestParam(required = false) @Size(max = 100) String name,
+                                 @RequestParam(required = false) @Size(max = 100) String lastName,
+                                 @RequestParam(required = false) @Size(max = 100) String firstName,
                                  Model model) {
         model.addAttribute("students", studentService.filter(name, lastName, firstName));
         return "studentList";
     }
 
     @GetMapping("/dashboard/students/search")
-    public String searchStudentsInDashboard(@RequestParam String name, Model model) {
+    public String searchStudentsInDashboard(@RequestParam @NotBlank @Size(min = 1, max = 100) String name, Model model) {
         model.addAttribute("students", studentService.searchByName(name));
         model.addAttribute("courses", courseService.findAllCourses());
         return "dashboard";
     }
 
     @GetMapping("/dashboard/students/filter")
-    public String filterStudentsInDashboard(@RequestParam(required = false) String name,
-                                           @RequestParam(required = false) String lastName,
-                                           @RequestParam(required = false) String firstName,
+    public String filterStudentsInDashboard(@RequestParam(required = false) @Size(max = 100) String name,
+                                           @RequestParam(required = false) @Size(max = 100) String lastName,
+                                           @RequestParam(required = false) @Size(max = 100) String firstName,
                                            Model model) {
         model.addAttribute("students", studentService.filter(name, lastName, firstName));
         model.addAttribute("courses", courseService.findAllCourses());
@@ -69,10 +73,10 @@ public class StudentController {
     }
 
     @PostMapping("/students/add")
-    public String addStudent(@RequestParam String name,
-                             @RequestParam String lastName,
-                             @RequestParam String firstName,
-                             @RequestParam String middleName,
+    public String addStudent(@RequestParam @NotBlank @Size(max = 100) String name,
+                             @RequestParam @NotBlank @Size(max = 100) String lastName,
+                             @RequestParam @NotBlank @Size(max = 100) String firstName,
+                             @RequestParam @NotBlank @Size(max = 100) String middleName,
                              @RequestParam(required = false) String returnTo) {
         StudentModel newStudent = new StudentModel(0, name, lastName, firstName, middleName); // тут мы получаем данные с главных полей, id задается автоматически из нашего репозитория
         studentService.addStudent(newStudent); // добавление студента в оперативную память(после перезапуска проекта, все данные стираются)
@@ -81,10 +85,10 @@ public class StudentController {
 
     @PostMapping("/students/update")
     public String updateStudent(@RequestParam int id,
-                                @RequestParam String name,
-                                @RequestParam String lastName,
-                                @RequestParam String firstName,
-                                @RequestParam String middleName,
+                                @RequestParam @NotBlank @Size(max = 100) String name,
+                                @RequestParam @NotBlank @Size(max = 100) String lastName,
+                                @RequestParam @NotBlank @Size(max = 100) String firstName,
+                                @RequestParam @NotBlank @Size(max = 100) String middleName,
                                 @RequestParam(required = false) String returnTo) {
         StudentModel updatedStudent = new StudentModel(id, name, lastName, firstName, middleName); // Получаем новые данные из полей для обновления
         studentService.updateStudent(updatedStudent); // Ссылаемся на наш сервис для обновления по id

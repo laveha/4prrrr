@@ -16,4 +16,5 @@ public interface StudentService {
     public void deleteStudents(Collection<Integer> ids, boolean logical);
     public List<StudentModel> searchByName(String name);
     public List<StudentModel> filter(String name, String lastName, String firstName);
+    public void assignGroup(int studentId, int groupId);
 }

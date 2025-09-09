@@ -1,11 +1,19 @@
 package com.mpt.journal.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "courses")
 public class CourseModel {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int Id;
     private String Title;
     private String Teacher;
     private String Description;
     private boolean Deleted;
+
+    public CourseModel() {}
 
     public CourseModel(int id, String title, String teacher, String description) {
         Id = id;
