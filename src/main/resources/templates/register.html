@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Регистрация</title>
+</head>
+<body>
+  <h1>Регистрация</h1>
+  <div th:if="${error}" th:text="${error}" style="color:red;"></div>
+  <form action="/register" method="post">
+    <div><input type="text" name="username" placeholder="Имя пользователя" required></div>
+    <div><input type="password" name="password" placeholder="Пароль" required></div>
+    <div>
+      <select name="role" required>
+        <option value="USER">Пользователь</option>
+        <option value="ADMIN">Администратор</option>
+      </select>
+    </div>
+    <div><button type="submit">Зарегистрировать</button></div>
+  </form>
+  <div><a href="/login">Назад ко входу</a></div>
+</body>
+</html>
+
+
